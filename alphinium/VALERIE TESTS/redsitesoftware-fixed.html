@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Full Site Report: redsitesoftware.com</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    
+    :root {
+      --bg-main: #ffffff;
+      --bg-sidebar: #f8f9fa;
+      --bg-content: #ffffff;
+      --text-primary: #000000;
+      --text-secondary: #666666;
+      --border-color: #dddddd;
+      --button-bg: #ffffff;
+      --button-hover: #e3f2fd;
+      --button-active: #2196f3;
+      --shadow: rgba(0,0,0,0.1);
+    }
+    
+    body.dark-mode {
+      --bg-main: #1a1a1a;
+      --bg-sidebar: #242424;
+      --bg-content: #1a1a1a;
+      --text-primary: #ffffff;
+      --text-secondary: #aaaaaa;
+      --border-color: #404040;
+      --button-bg: #2a2a2a;
+      --button-hover: #3a3a3a;
+      --button-active: #2196f3;
+      --shadow: rgba(0,0,0,0.5);
+    }
+    
+    body { 
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; 
+      display: flex; 
+      height: 100vh;
+      background: var(--bg-main);
+      color: var(--text-primary);
+      transition: background 0.3s, color 0.3s;
+    }
+    
+    .sidebar {
+      width: 320px;
+      background: var(--bg-sidebar);
+      border-right: 1px solid var(--border-color);
+      overflow-y: auto;
+      padding: 20px;
+    }
+    
+    .sidebar-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+    
+    .theme-toggle {
+      background: var(--button-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 4px;
+      padding: 6px 12px;
+      cursor: pointer;
+      font-size: 14px;
+      transition: all 0.2s;
+    }
+    
+    .theme-toggle:hover {
+      background: var(--button-hover);
+    }
+    
+    .sidebar h1 { font-size: 18px; margin: 0; }
+    .sidebar .meta { font-size: 12px; color: var(--text-secondary); margin-bottom: 20px; }
+    
+    .tree-root, .tree-level { list-style: none; padding-left: 0; }
+    .tree-level { padding-left: 20px; margin-top: 4px; }
+    .tree-node { margin: 4px 0; display: flex; flex-direction: column; }
+    
+    .tree-node-header {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    
+    .tree-toggle {
+      cursor: pointer;
+      user-select: none;
+      width: 16px;
+      height: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+      color: var(--text-secondary);
+      transition: transform 0.2s;
+      flex-shrink: 0;
+    }
+    
+    .tree-toggle:hover {
+      color: var(--text-primary);
+    }
+    
+    .tree-toggle.expanded {
+      transform: rotate(90deg);
+    }
+    
+    .tree-toggle-spacer {
+      width: 16px;
+      height: 16px;
+      flex-shrink: 0;
+    }
+    
+    .tree-level.collapsed {
+      display: none;
+    }
+    
+    .tree-button {
+      background: var(--button-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 4px;
+      padding: 6px 12px;
+      font-size: 13px;
+      cursor: pointer;
+      text-align: left;
+      flex: 1;
+      transition: all 0.2s;
+      color: var(--text-primary);
+    }
+    
+    .tree-button:hover {
+      background: var(--button-hover);
+      border-color: var(--button-active);
+    }
+    
+    .tree-button.active {
+      background: var(--button-active);
+      color: white;
+      border-color: #1976d2;
+    }
+    
+    .tree-folder {
+      font-weight: 600;
+      color: var(--text-secondary);
+      font-size: 13px;
+      flex: 1;
+      padding: 6px 12px;
+    }
+    
+    .content {
+      flex: 1;
+      overflow-y: auto;
+      padding: 20px;
+      background: var(--bg-content);
+    }
+    
+    .placeholder {
+      text-align: center;
+      color: var(--text-secondary);
+      padding: 100px 20px;
+    }
+    
+    .device-overlay {
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      background: rgba(0, 0, 0, 0.75);
+      backdrop-filter: blur(8px);
+      color: white;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 6px;
+      pointer-events: none;
+      z-index: 10;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+    }
+    
+    .device-card {
+      display: inline-block;
+      vertical-align: top;
+      margin: 15px;
+      text-align: center;
+    }
+    
+    .device-label {
+      font-size: 13px;
+      font-weight: 600;
+      color: #555;
+      margin-bottom: 10px;
+    }
+    
+    .device-screen {
+      position: relative;
+      overflow: hidden;
+    }
+    
+    .full-toggle {
+      margin-top: 10px;
+      padding: 6px 14px;
+      font-size: 11px;
+      background: white;
+      border: 1px solid #ddd;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    
+    .full-toggle:hover {
+      background: #f5f5f5;
+      border-color: #999;
+    }
+    
+    .full-toggle.active {
+      background: #2196f3;
+      color: white;
+      border-color: #1976d2;
+    }
+    
+    .filter-bar {
+      margin-bottom: 20px;
+      padding: 10px;
+      background: var(--bg-sidebar);
+      border-radius: 4px;
+      border: 1px solid var(--border-color);
+    }
+    
+    .filter-bar button {
+      margin-right: 8px;
+      padding: 6px 12px;
+      border: 1px solid var(--border-color);
+      background: var(--button-bg);
+      border-radius: 4px;
+      cursor: pointer;
+      color: var(--text-primary);
+      transition: all 0.2s;
+    }
+    
+    .filter-bar button:hover {
+      background: var(--button-hover);
+      border-color: var(--button-active);
+    }
+    
+    .filter-bar button.active {
+      background: var(--button-active);
+      color: white;
+      border-color: #1976d2;
+    }
+    
+    /* Valerie Analysis Styles */
+    .valerie-analysis {
+      background: var(--bg-content);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 24px;
+      margin-bottom: 24px;
+    }
+    
+    .valerie-analysis h2 {
+      font-size: 24px;
+      margin-bottom: 20px;
+      color: var(--text-primary);
+    }
+    
+    .analysis-section {
+      margin-bottom: 24px;
+    }
+    
+    .analysis-section h3 {
+      font-size: 18px;
+      margin-bottom: 12px;
+      color: var(--text-primary);
+    }
+    
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 12px;
+    }
+    
+    .metric-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px;
+      background: var(--bg-sidebar);
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+    }
+    
+    .metric-label {
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+    
+    .metric-value {
+      font-family: monospace;
+      font-size: 14px;
+      color: var(--text-secondary);
+    }
+    
+    .metric-badge {
+      padding: 4px 8px;
+      border-radius: 4px;
+      font-size: 11px;
+      font-weight: 700;
+      color: white;
+      text-transform: uppercase;
+    }
+    
+    .resource-stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 8px;
+      padding: 12px;
+      background: var(--bg-sidebar);
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      font-size: 14px;
+      color: var(--text-primary);
+    }
+    
+    .console-group {
+      margin-bottom: 12px;
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      overflow: hidden;
+    }
+    
+    .console-header {
+      padding: 8px 12px;
+      font-weight: 700;
+      font-size: 14px;
+      color: white;
+    }
+    
+    .error-group .console-header {
+      background: #ef4444;
+    }
+    
+    .warning-group .console-header {
+      background: #f59e0b;
+    }
+    
+    .console-log {
+      padding: 8px 12px;
+      border-top: 1px solid var(--border-color);
+      font-family: monospace;
+      font-size: 12px;
+      background: var(--bg-sidebar);
+      color: var(--text-secondary);
+      word-break: break-word;
+    }
+    
+    .console-more {
+      padding: 8px 12px;
+      text-align: center;
+      font-style: italic;
+      color: var(--text-secondary);
+      background: var(--bg-sidebar);
+      border-top: 1px solid var(--border-color);
+    }
+    
+    /* Vision Analysis Styles */
+    .color-palette {
+      margin-top: 12px;
+    }
+    
+    .color-palette h4,
+    .accessibility-issues h4,
+    .design-notes h4,
+    .brand-consistency h4 {
+      font-size: 15px;
+      font-weight: 600;
+      margin-bottom: 10px;
+      color: var(--text-primary);
+    }
+    
+    .color-swatches {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    
+    .color-swatch {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px;
+      background: var(--bg-sidebar);
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+    }
+    
+    .color-box {
+      width: 40px;
+      height: 40px;
+      border-radius: 6px;
+      border: 1px solid var(--border-color);
+      flex-shrink: 0;
+    }
+    
+    .color-info {
+      flex: 1;
+      min-width: 0;
+    }
+    
+    .color-name {
+      font-weight: 600;
+      font-size: 13px;
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    
+    .color-hex {
+      font-family: monospace;
+      font-size: 11px;
+      color: var(--text-secondary);
+    }
+    
+    .color-usage {
+      font-size: 11px;
+      color: var(--text-secondary);
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    
+    .accessibility-issues {
+      margin-bottom: 20px;
+    }
+    
+    .accessibility-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px;
+      margin-bottom: 6px;
+      background: var(--bg-sidebar);
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+    }
+    
+    .severity-badge {
+      padding: 4px 8px;
+      border-radius: 4px;
+      font-size: 10px;
+      font-weight: 700;
+      color: white;
+      text-transform: uppercase;
+      flex-shrink: 0;
+    }
+    
+    .issue-text {
+      font-size: 13px;
+      color: var(--text-primary);
+      flex: 1;
+    }
+    
+    .design-notes {
+      margin-bottom: 20px;
+    }
+    
+    .design-notes ul {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+    
+    .design-notes li {
+      padding: 8px 12px;
+      margin-bottom: 4px;
+      background: var(--bg-sidebar);
+      border-left: 3px solid var(--button-active);
+      border-radius: 4px;
+      font-size: 13px;
+      color: var(--text-primary);
+    }
+    
+    .brand-consistency {
+      padding: 12px;
+      background: var(--bg-sidebar);
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      margin-bottom: 20px;
+    }
+    
+    .brand-consistency p {
+      margin: 0;
+      font-size: 13px;
+      color: var(--text-primary);
+      line-height: 1.6;
+    }
+  </style>
+</head>
+<body>
+  <div class="sidebar">
+    <div class="sidebar-header">
+      <h1>Full Site Report</h1>
+      <button class="theme-toggle" onclick="toggleTheme()">🌓 Theme</button>
+    </div>
+    <div class="meta">
+      <div>redsitesoftware.com</div>
+      <div>44 pages found</div>
+      <div>2026-06-17 20:54</div>
+    </div>
+    <ul class="tree-root"><li class="tree-node"><div class="tree-node-header"><span class="tree-toggle expanded" onclick="toggleTreeNode(this)">▶</span><button class="tree-button" onclick="loadReport('https_redsitesoftware.com_', this)">/ (Home)</button></div><ul class="tree-level "><li class="tree-node"><div class="tree-node-header"><span class="tree-toggle-spacer"></span><button class="tree-button" onclick="loadReport('https_redsitesoftware.com_book-project', this)">book-project</button></div></li><li class="tree-node"><div class="tree-node-header"><span class="tree-toggle-spacer"></span><button class="tree-button" onclick="loadReport('https_redsitesoftware.com_book-project-date_service_retainer', this)">book-project-date</button></div></li><li class="tree-node"><div class="tree-node-header"><span class="tree-toggle-spacer"></span><button class="tree-button" onclick="loadReport('https_redsitesoftware.com_consulting', this)">consulting</button></div></li><li class="tree-node"><div class="tree-node-header"><span class="tree-toggle-spacer"></span><button class="tree-button" onclick="loadReport('https_redsitesoftware.com_contact', this)">contact</button></div></li><li class="tree-node"><div class="tree-node-header"><span class="tree-toggle-spacer"></span><button class="tree-button" onclick="loadReport('https_redsitesoftware.com_dan-woods', this)">dan-woods</button></div></li><li class="tree-node"><div class="tree-node-header"><span class="tree-toggle " onclick="toggleTreeNode(this)">▶</span><button class="tree-button" onclick="loadReport('https_redsitesoftware.com_news', this)">news</button></div><ul class="tree-level collapsed"><li class="tree-node"><div class="tree-node-header"><span class="tree-toggle-spacer"></span><button class="tree-button" onclick="loadReport('https_redsitesoftware.com_news_agenetic-scrum', this)">agenetic-scrum</button></div></li><li class="tree-node"><div class="tree-node-header"><span class="tree-toggle-spacer"></span><button class="tree-button" onclick="loadReport('https_redsitesoftware.com_news_ai-agent-testing-qa-methodology', this)">ai-agent-testing-qa-methodology</button></div></li><li class="tree-node"><div class="tree-node-header"><span class="tree-toggle-spacer"></span><button class="tree-button" onclick="loadReport('https_redsitesoftware.com_news_ai-agents-database-schema-generation', this)">ai-agents-database-schema-generation</button></div></li><li class="tree-node"><div class="tree-node-header"><span class="tree-toggle-spacer"></span><button class="tree-button" onclick="loadReport('https_redsitesoftware.com_news_ai-code-review-revolution', this)">ai-code-review-revolution</button></div></li><li class="tree-node"><div class="tree-node-header"><span class="tree-toggle-spacer"></span><button class="tree-button" onclick="loadReport('https_redsitesoftware.com_news_ai-powered-development', this)">ai-powered-development</button></div></li><li class="tree-node"><div class="tree-node-header"><span class="tree-toggle-spacer"></span><button class="tree-button" onclick="loadReport('https_redsitesoftware.com_news_brisbane-data-center-expansion', this)">brisbane-data-center-expansion</button></div></li><li class="tree-node"><div class="tree-node-header"><span class="tree-toggle-spacer"></span><button class="tree-button" onclick="loadReport('https_redsitesoftware.com_news_cloud-cost-optimization', this)">cloud-cost-optimization</button></div></li><li class="tree-node"><div class="tree-node-header"><span class="tree-toggle-spacer"></span><button class="tree-button" onclick="loadReport('https_redsitesoftware.com_news_cloud-infrastructure-optimization', this)">cloud-infrastructure-optimization</button></div></li><li class="tree-node"><div class="tree-node-header"><span class="tree-toggle-spacer"></span><button class="tree-button" onclick="loadReport('https_redsitesoftware.com_news_container-orchestration-best-practices', this)">container-orchestration-best-practices</button></div></li><li class="tree-node"><div class="tree-node-header"><span class="tree-toggle-spacer"></span><button class="tree-button" onclick="loadReport('https_redsitesoftware.com_news_cto-to-ai-orchestrator-leadership-evolution', this)">cto-to-ai-orchestrator-leadership-evolution</button></div></li><li class="tree-node"><div class="tree-node-header"><span class="tree-toggle-spacer"></span><button class="tree-button" onclick="loadReport('https_redsitesoftware.com_news_debugging-ai-agents', this)">debugging-ai-agents</button></div></li><li class="tree-node"><div class="tree-node-header"><span class="tree-toggle-spacer"></span><button class="tree-button" onclick="loadReport('https_redsitesoftware.com_news_devops-pipeline-security', this)">devops-pipeline-security</button></div></li><li class="tree-node"><div class="tree-node-header"><span class="tree-toggle-spacer"></span><button class="tree-button" onclick="loadReport('https_redsitesoftware.com_news_digital-transformation-autopsy-2-trillion-failure', this)">digital-transformation-autopsy-2-trillion-failure</button></div></li><li class="tree-node"><div class="tree-node-header"><span class="tree-toggle-spacer"></span><button class="tree-button" onclick="loadReport('https_redsitesoftware.com_news_dod-agile-bs-problem', this)">dod-agile-bs-problem</button></div></li><li class="tree-node"><div class="tree-node-header"><span class="tree-toggle-spacer"></span><button class="tree-button" onclick="loadReport('https_redsitesoftware.com_news_founders-mode-launch', this)">founders-mode-launch</button></div></li><li class="tree-node"><div class="tree-node-header"><span class="tree-toggle-spacer"></span><button class="tree-button" onclick="loadReport('https_redsitesoftware.com_news_google-cloud-pricing-scam', this)">google-cloud-pricing-scam</button></div></li><li class="tree-node"><div class="tree-node-header"><span class="tree-toggle-spacer"></span><button class="tree-button" onclick="loadReport('https_redsitesoftware.com_news_hidden-cost-human-developers-cfo-guide', this)">hidden-cost-human-developers-cfo-guide</button></div></li><li class="tree-node"><div class="tree-node-header"><span class="tree-toggle-spacer"></span><button class="tree-button" onclick="loadReport('https_redsitesoftware.com_news_introducing-alphinium', this)">introducing-alphinium</button></div></li><li class="tree-node"><div class="tree-node-header"><span class="tree-toggle-spacer"></span><button class="tree-button" onclick="loadReport('https_redsitesoftware.com_news_kubernetes-scaling-strategies', this)">kubernetes-scaling-strategies</button></div></li><li class="tree-node"><div class="tree-node-header"><span class="tree-toggle-spacer"></span><button class="tree-button" onclick="loadReport('https_redsitesoftware.com_news_microsoft-ai-agents-3-months-late', this)">microsoft-ai-agents-3-months-late</button></div></li><li class="tree-node"><div class="tree-node-header"><span class="tree-toggle-spacer"></span><button class="tree-button" onclick="loadReport('https_redsitesoftware.com_news_multi-agent-coordination-patterns', this)">multi-agent-coordination-patterns</button></div></li><li class="tree-node"><div class="tree-node-header"><span class="tree-toggle-spacer"></span><button class="tree-button" onclick="loadReport('https_redsitesoftware.com_news_prompt-engineering-enterprise-ai-agents', this)">prompt-engineering-enterprise-ai-agents</button></div></li><li class="tree-node"><div class="tree-node-header"><span class="tree-toggle-spacer"></span><button class="tree-button" onclick="loadReport('https_redsitesoftware.com_news_serverless-ai-agents-aws-lambda', this)">serverless-ai-agents-aws-lambda</button></div></li><li class="tree-node"><div class="tree-node-header"><span class="tree-toggle-spacer"></span><button class="tree-button" onclick="loadReport('https_redsitesoftware.com_news_talent-shortage-ai-solution', this)">talent-shortage-ai-solution</button></div></li><li class="tree-node"><div class="tree-node-header"><span class="tree-toggle-spacer"></span><button class="tree-button" onclick="loadReport('https_redsitesoftware.com_news_university-ai-research-partnership', this)">university-ai-research-partnership</button></div></li><li class="tree-node"><div class="tree-node-header"><span class="tree-toggle-spacer"></span><button class="tree-button" onclick="loadReport('https_redsitesoftware.com_news_why-enterprise-projects-fail', this)">why-enterprise-projects-fail</button></div></li><li class="tree-node"><div class="tree-node-header"><span class="tree-toggle-spacer"></span><button class="tree-button" onclick="loadReport('https_redsitesoftware.com_news_why-scrum-fails-at-scale', this)">why-scrum-fails-at-scale</button></div></li><li class="tree-node"><div class="tree-node-header"><span class="tree-toggle-spacer"></span><button class="tree-button" onclick="loadReport('https_redsitesoftware.com_news_zero-downtime-deployments-ai-devops', this)">zero-downtime-deployments-ai-devops</button></div></li></ul></li><li class="tree-node"><div class="tree-node-header"><span class="tree-toggle-spacer"></span><button class="tree-button" onclick="loadReport('https_redsitesoftware.com_privacy', this)">privacy</button></div></li><li class="tree-node"><div class="tree-node-header"><span class="tree-toggle-spacer"></span><button class="tree-button" onclick="loadReport('https_redsitesoftware.com_services', this)">services</button></div></li><li class="tree-node"><div class="tree-node-header"><span class="tree-toggle-spacer"></span><button class="tree-button" onclick="loadReport('https_redsitesoftware.com_terms', this)">terms</button></div></li></ul></li></ul>
+  </div>
+  
+  <div class="content">
+    <div class="placeholder" id="placeholder">
+      <h2>Select a page from the tree</h2>
+      <p>Click any page on the left to view its device report</p>
+    </div>
+    <div id="report-viewer" style="display: none;"></div>
+  </div>
+  
+  <script>
+    const reports = {"https_redsitesoftware.com_": "<div class=\"filter-bar\"><button data-filter=\"all\" class=\"active\" onclick=\"filterDevices('all')\">All</button><button data-filter=\"mobile\" onclick=\"filterDevices('mobile')\">Mobile</button><button data-filter=\"tablet\" onclick=\"filterDevices('tablet')\">Tablet</button><button data-filter=\"desktop\" onclick=\"filterDevices('desktop')\">Desktop</button></div><div style=\"padding: 40px; text-align: center; color: var(--text-secondary);\"><p style=\"font-size: 18px; margin-bottom: 12px;\">\ud83d\udcd0 Structure-Only Mode</p><p>Screenshots not generated. Run without --structure-only to capture device screenshots.</p></div>", "https_redsitesoftware.com_services": "<div class=\"filter-bar\"><button data-filter=\"all\" class=\"active\" onclick=\"filterDevices('all')\">All</button><button data-filter=\"mobile\" onclick=\"filterDevices('mobile')\">Mobile</button><button data-filter=\"tablet\" onclick=\"filterDevices('tablet')\">Tablet</button><button data-filter=\"desktop\" onclick=\"filterDevices('desktop')\">Desktop</button></div><div style=\"padding: 40px; text-align: center; color: var(--text-secondary);\"><p style=\"font-size: 18px; margin-bottom: 12px;\">\ud83d\udcd0 Structure-Only Mode</p><p>Screenshots not generated. Run without --structure-only to capture device screenshots.</p></div>", "https_redsitesoftware.com_consulting": "<div class=\"filter-bar\"><button data-filter=\"all\" class=\"active\" onclick=\"filterDevices('all')\">All</button><button data-filter=\"mobile\" onclick=\"filterDevices('mobile')\">Mobile</button><button data-filter=\"tablet\" onclick=\"filterDevices('tablet')\">Tablet</button><button data-filter=\"desktop\" onclick=\"filterDevices('desktop')\">Desktop</button></div><div style=\"padding: 40px; text-align: center; color: var(--text-secondary);\"><p style=\"font-size: 18px; margin-bottom: 12px;\">\ud83d\udcd0 Structure-Only Mode</p><p>Screenshots not generated. Run without --structure-only to capture device screenshots.</p></div>", "https_redsitesoftware.com_news": "<div class=\"filter-bar\"><button data-filter=\"all\" class=\"active\" onclick=\"filterDevices('all')\">All</button><button data-filter=\"mobile\" onclick=\"filterDevices('mobile')\">Mobile</button><button data-filter=\"tablet\" onclick=\"filterDevices('tablet')\">Tablet</button><button data-filter=\"desktop\" onclick=\"filterDevices('desktop')\">Desktop</button></div><div style=\"padding: 40px; text-align: center; color: var(--text-secondary);\"><p style=\"font-size: 18px; margin-bottom: 12px;\">\ud83d\udcd0 Structure-Only Mode</p><p>Screenshots not generated. Run without --structure-only to capture device screenshots.</p></div>", "https_redsitesoftware.com_contact": "<div class=\"filter-bar\"><button data-filter=\"all\" class=\"active\" onclick=\"filterDevices('all')\">All</button><button data-filter=\"mobile\" onclick=\"filterDevices('mobile')\">Mobile</button><button data-filter=\"tablet\" onclick=\"filterDevices('tablet')\">Tablet</button><button data-filter=\"desktop\" onclick=\"filterDevices('desktop')\">Desktop</button></div><div style=\"padding: 40px; text-align: center; color: var(--text-secondary);\"><p style=\"font-size: 18px; margin-bottom: 12px;\">\ud83d\udcd0 Structure-Only Mode</p><p>Screenshots not generated. Run without --structure-only to capture device screenshots.</p></div>", "https_redsitesoftware.com_news_agenetic-scrum": "<div class=\"filter-bar\"><button data-filter=\"all\" class=\"active\" onclick=\"filterDevices('all')\">All</button><button data-filter=\"mobile\" onclick=\"filterDevices('mobile')\">Mobile</button><button data-filter=\"tablet\" onclick=\"filterDevices('tablet')\">Tablet</button><button data-filter=\"desktop\" onclick=\"filterDevices('desktop')\">Desktop</button></div><div style=\"padding: 40px; text-align: center; color: var(--text-secondary);\"><p style=\"font-size: 18px; margin-bottom: 12px;\">\ud83d\udcd0 Structure-Only Mode</p><p>Screenshots not generated. Run without --structure-only to capture device screenshots.</p></div>", "https_redsitesoftware.com_book-project-date_service_ai-platform": "<div class=\"filter-bar\"><button data-filter=\"all\" class=\"active\" onclick=\"filterDevices('all')\">All</button><button data-filter=\"mobile\" onclick=\"filterDevices('mobile')\">Mobile</button><button data-filter=\"tablet\" onclick=\"filterDevices('tablet')\">Tablet</button><button data-filter=\"desktop\" onclick=\"filterDevices('desktop')\">Desktop</button></div><div style=\"padding: 40px; text-align: center; color: var(--text-secondary);\"><p style=\"font-size: 18px; margin-bottom: 12px;\">\ud83d\udcd0 Structure-Only Mode</p><p>Screenshots not generated. Run without --structure-only to capture device screenshots.</p></div>", "https_redsitesoftware.com_book-project-date_service_cloud-infrastructure": "<div class=\"filter-bar\"><button data-filter=\"all\" class=\"active\" onclick=\"filterDevices('all')\">All</button><button data-filter=\"mobile\" onclick=\"filterDevices('mobile')\">Mobile</button><button data-filter=\"tablet\" onclick=\"filterDevices('tablet')\">Tablet</button><button data-filter=\"desktop\" onclick=\"filterDevices('desktop')\">Desktop</button></div><div style=\"padding: 40px; text-align: center; color: var(--text-secondary);\"><p style=\"font-size: 18px; margin-bottom: 12px;\">\ud83d\udcd0 Structure-Only Mode</p><p>Screenshots not generated. Run without --structure-only to capture device screenshots.</p></div>", "https_redsitesoftware.com_book-project-date_service_fullstack-development": "<div class=\"filter-bar\"><button data-filter=\"all\" class=\"active\" onclick=\"filterDevices('all')\">All</button><button data-filter=\"mobile\" onclick=\"filterDevices('mobile')\">Mobile</button><button data-filter=\"tablet\" onclick=\"filterDevices('tablet')\">Tablet</button><button data-filter=\"desktop\" onclick=\"filterDevices('desktop')\">Desktop</button></div><div style=\"padding: 40px; text-align: center; color: var(--text-secondary);\"><p style=\"font-size: 18px; margin-bottom: 12px;\">\ud83d\udcd0 Structure-Only Mode</p><p>Screenshots not generated. Run without --structure-only to capture device screenshots.</p></div>", "https_redsitesoftware.com_book-project-date_service_cto-service": "<div class=\"filter-bar\"><button data-filter=\"all\" class=\"active\" onclick=\"filterDevices('all')\">All</button><button data-filter=\"mobile\" onclick=\"filterDevices('mobile')\">Mobile</button><button data-filter=\"tablet\" onclick=\"filterDevices('tablet')\">Tablet</button><button data-filter=\"desktop\" onclick=\"filterDevices('desktop')\">Desktop</button></div><div style=\"padding: 40px; text-align: center; color: var(--text-secondary);\"><p style=\"font-size: 18px; margin-bottom: 12px;\">\ud83d\udcd0 Structure-Only Mode</p><p>Screenshots not generated. Run without --structure-only to capture device screenshots.</p></div>", "https_redsitesoftware.com_news_founders-mode-launch": "<div class=\"filter-bar\"><button data-filter=\"all\" class=\"active\" onclick=\"filterDevices('all')\">All</button><button data-filter=\"mobile\" onclick=\"filterDevices('mobile')\">Mobile</button><button data-filter=\"tablet\" onclick=\"filterDevices('tablet')\">Tablet</button><button data-filter=\"desktop\" onclick=\"filterDevices('desktop')\">Desktop</button></div><div style=\"padding: 40px; text-align: center; color: var(--text-secondary);\"><p style=\"font-size: 18px; margin-bottom: 12px;\">\ud83d\udcd0 Structure-Only Mode</p><p>Screenshots not generated. Run without --structure-only to capture device screenshots.</p></div>", "https_redsitesoftware.com_news_introducing-alphinium": "<div class=\"filter-bar\"><button data-filter=\"all\" class=\"active\" onclick=\"filterDevices('all')\">All</button><button data-filter=\"mobile\" onclick=\"filterDevices('mobile')\">Mobile</button><button data-filter=\"tablet\" onclick=\"filterDevices('tablet')\">Tablet</button><button data-filter=\"desktop\" onclick=\"filterDevices('desktop')\">Desktop</button></div><div style=\"padding: 40px; text-align: center; color: var(--text-secondary);\"><p style=\"font-size: 18px; margin-bottom: 12px;\">\ud83d\udcd0 Structure-Only Mode</p><p>Screenshots not generated. Run without --structure-only to capture device screenshots.</p></div>", "https_redsitesoftware.com_news_ai-powered-development": "<div class=\"filter-bar\"><button data-filter=\"all\" class=\"active\" onclick=\"filterDevices('all')\">All</button><button data-filter=\"mobile\" onclick=\"filterDevices('mobile')\">Mobile</button><button data-filter=\"tablet\" onclick=\"filterDevices('tablet')\">Tablet</button><button data-filter=\"desktop\" onclick=\"filterDevices('desktop')\">Desktop</button></div><div style=\"padding: 40px; text-align: center; color: var(--text-secondary);\"><p style=\"font-size: 18px; margin-bottom: 12px;\">\ud83d\udcd0 Structure-Only Mode</p><p>Screenshots not generated. Run without --structure-only to capture device screenshots.</p></div>", "https_redsitesoftware.com_news_cloud-infrastructure-optimization": "<div class=\"filter-bar\"><button data-filter=\"all\" class=\"active\" onclick=\"filterDevices('all')\">All</button><button data-filter=\"mobile\" onclick=\"filterDevices('mobile')\">Mobile</button><button data-filter=\"tablet\" onclick=\"filterDevices('tablet')\">Tablet</button><button data-filter=\"desktop\" onclick=\"filterDevices('desktop')\">Desktop</button></div><div style=\"padding: 40px; text-align: center; color: var(--text-secondary);\"><p style=\"font-size: 18px; margin-bottom: 12px;\">\ud83d\udcd0 Structure-Only Mode</p><p>Screenshots not generated. Run without --structure-only to capture device screenshots.</p></div>", "https_redsitesoftware.com_terms": "<div class=\"filter-bar\"><button data-filter=\"all\" class=\"active\" onclick=\"filterDevices('all')\">All</button><button data-filter=\"mobile\" onclick=\"filterDevices('mobile')\">Mobile</button><button data-filter=\"tablet\" onclick=\"filterDevices('tablet')\">Tablet</button><button data-filter=\"desktop\" onclick=\"filterDevices('desktop')\">Desktop</button></div><div style=\"padding: 40px; text-align: center; color: var(--text-secondary);\"><p style=\"font-size: 18px; margin-bottom: 12px;\">\ud83d\udcd0 Structure-Only Mode</p><p>Screenshots not generated. Run without --structure-only to capture device screenshots.</p></div>", "https_redsitesoftware.com_privacy": "<div class=\"filter-bar\"><button data-filter=\"all\" class=\"active\" onclick=\"filterDevices('all')\">All</button><button data-filter=\"mobile\" onclick=\"filterDevices('mobile')\">Mobile</button><button data-filter=\"tablet\" onclick=\"filterDevices('tablet')\">Tablet</button><button data-filter=\"desktop\" onclick=\"filterDevices('desktop')\">Desktop</button></div><div style=\"padding: 40px; text-align: center; color: var(--text-secondary);\"><p style=\"font-size: 18px; margin-bottom: 12px;\">\ud83d\udcd0 Structure-Only Mode</p><p>Screenshots not generated. Run without --structure-only to capture device screenshots.</p></div>", "https_redsitesoftware.com_news_why-enterprise-projects-fail": "<div class=\"filter-bar\"><button data-filter=\"all\" class=\"active\" onclick=\"filterDevices('all')\">All</button><button data-filter=\"mobile\" onclick=\"filterDevices('mobile')\">Mobile</button><button data-filter=\"tablet\" onclick=\"filterDevices('tablet')\">Tablet</button><button data-filter=\"desktop\" onclick=\"filterDevices('desktop')\">Desktop</button></div><div style=\"padding: 40px; text-align: center; color: var(--text-secondary);\"><p style=\"font-size: 18px; margin-bottom: 12px;\">\ud83d\udcd0 Structure-Only Mode</p><p>Screenshots not generated. Run without --structure-only to capture device screenshots.</p></div>", "https_redsitesoftware.com_news_ai-code-review-revolution": "<div class=\"filter-bar\"><button data-filter=\"all\" class=\"active\" onclick=\"filterDevices('all')\">All</button><button data-filter=\"mobile\" onclick=\"filterDevices('mobile')\">Mobile</button><button data-filter=\"tablet\" onclick=\"filterDevices('tablet')\">Tablet</button><button data-filter=\"desktop\" onclick=\"filterDevices('desktop')\">Desktop</button></div><div style=\"padding: 40px; text-align: center; color: var(--text-secondary);\"><p style=\"font-size: 18px; margin-bottom: 12px;\">\ud83d\udcd0 Structure-Only Mode</p><p>Screenshots not generated. Run without --structure-only to capture device screenshots.</p></div>", "https_redsitesoftware.com_news_digital-transformation-autopsy-2-trillion-failure": "<div class=\"filter-bar\"><button data-filter=\"all\" class=\"active\" onclick=\"filterDevices('all')\">All</button><button data-filter=\"mobile\" onclick=\"filterDevices('mobile')\">Mobile</button><button data-filter=\"tablet\" onclick=\"filterDevices('tablet')\">Tablet</button><button data-filter=\"desktop\" onclick=\"filterDevices('desktop')\">Desktop</button></div><div style=\"padding: 40px; text-align: center; color: var(--text-secondary);\"><p style=\"font-size: 18px; margin-bottom: 12px;\">\ud83d\udcd0 Structure-Only Mode</p><p>Screenshots not generated. Run without --structure-only to capture device screenshots.</p></div>", "https_redsitesoftware.com_news_hidden-cost-human-developers-cfo-guide": "<div class=\"filter-bar\"><button data-filter=\"all\" class=\"active\" onclick=\"filterDevices('all')\">All</button><button data-filter=\"mobile\" onclick=\"filterDevices('mobile')\">Mobile</button><button data-filter=\"tablet\" onclick=\"filterDevices('tablet')\">Tablet</button><button data-filter=\"desktop\" onclick=\"filterDevices('desktop')\">Desktop</button></div><div style=\"padding: 40px; text-align: center; color: var(--text-secondary);\"><p style=\"font-size: 18px; margin-bottom: 12px;\">\ud83d\udcd0 Structure-Only Mode</p><p>Screenshots not generated. Run without --structure-only to capture device screenshots.</p></div>", "https_redsitesoftware.com_news_debugging-ai-agents": "<div class=\"filter-bar\"><button data-filter=\"all\" class=\"active\" onclick=\"filterDevices('all')\">All</button><button data-filter=\"mobile\" onclick=\"filterDevices('mobile')\">Mobile</button><button data-filter=\"tablet\" onclick=\"filterDevices('tablet')\">Tablet</button><button data-filter=\"desktop\" onclick=\"filterDevices('desktop')\">Desktop</button></div><div style=\"padding: 40px; text-align: center; color: var(--text-secondary);\"><p style=\"font-size: 18px; margin-bottom: 12px;\">\ud83d\udcd0 Structure-Only Mode</p><p>Screenshots not generated. Run without --structure-only to capture device screenshots.</p></div>", "https_redsitesoftware.com_news_prompt-engineering-enterprise-ai-agents": "<div class=\"filter-bar\"><button data-filter=\"all\" class=\"active\" onclick=\"filterDevices('all')\">All</button><button data-filter=\"mobile\" onclick=\"filterDevices('mobile')\">Mobile</button><button data-filter=\"tablet\" onclick=\"filterDevices('tablet')\">Tablet</button><button data-filter=\"desktop\" onclick=\"filterDevices('desktop')\">Desktop</button></div><div style=\"padding: 40px; text-align: center; color: var(--text-secondary);\"><p style=\"font-size: 18px; margin-bottom: 12px;\">\ud83d\udcd0 Structure-Only Mode</p><p>Screenshots not generated. Run without --structure-only to capture device screenshots.</p></div>", "https_redsitesoftware.com_news_cto-to-ai-orchestrator-leadership-evolution": "<div class=\"filter-bar\"><button data-filter=\"all\" class=\"active\" onclick=\"filterDevices('all')\">All</button><button data-filter=\"mobile\" onclick=\"filterDevices('mobile')\">Mobile</button><button data-filter=\"tablet\" onclick=\"filterDevices('tablet')\">Tablet</button><button data-filter=\"desktop\" onclick=\"filterDevices('desktop')\">Desktop</button></div><div style=\"padding: 40px; text-align: center; color: var(--text-secondary);\"><p style=\"font-size: 18px; margin-bottom: 12px;\">\ud83d\udcd0 Structure-Only Mode</p><p>Screenshots not generated. Run without --structure-only to capture device screenshots.</p></div>", "https_redsitesoftware.com_news_serverless-ai-agents-aws-lambda": "<div class=\"filter-bar\"><button data-filter=\"all\" class=\"active\" onclick=\"filterDevices('all')\">All</button><button data-filter=\"mobile\" onclick=\"filterDevices('mobile')\">Mobile</button><button data-filter=\"tablet\" onclick=\"filterDevices('tablet')\">Tablet</button><button data-filter=\"desktop\" onclick=\"filterDevices('desktop')\">Desktop</button></div><div style=\"padding: 40px; text-align: center; color: var(--text-secondary);\"><p style=\"font-size: 18px; margin-bottom: 12px;\">\ud83d\udcd0 Structure-Only Mode</p><p>Screenshots not generated. Run without --structure-only to capture device screenshots.</p></div>", "https_redsitesoftware.com_news_ai-agent-testing-qa-methodology": "<div class=\"filter-bar\"><button data-filter=\"all\" class=\"active\" onclick=\"filterDevices('all')\">All</button><button data-filter=\"mobile\" onclick=\"filterDevices('mobile')\">Mobile</button><button data-filter=\"tablet\" onclick=\"filterDevices('tablet')\">Tablet</button><button data-filter=\"desktop\" onclick=\"filterDevices('desktop')\">Desktop</button></div><div style=\"padding: 40px; text-align: center; color: var(--text-secondary);\"><p style=\"font-size: 18px; margin-bottom: 12px;\">\ud83d\udcd0 Structure-Only Mode</p><p>Screenshots not generated. Run without --structure-only to capture device screenshots.</p></div>", "https_redsitesoftware.com_news_ai-agents-database-schema-generation": "<div class=\"filter-bar\"><button data-filter=\"all\" class=\"active\" onclick=\"filterDevices('all')\">All</button><button data-filter=\"mobile\" onclick=\"filterDevices('mobile')\">Mobile</button><button data-filter=\"tablet\" onclick=\"filterDevices('tablet')\">Tablet</button><button data-filter=\"desktop\" onclick=\"filterDevices('desktop')\">Desktop</button></div><div style=\"padding: 40px; text-align: center; color: var(--text-secondary);\"><p style=\"font-size: 18px; margin-bottom: 12px;\">\ud83d\udcd0 Structure-Only Mode</p><p>Screenshots not generated. Run without --structure-only to capture device screenshots.</p></div>", "https_redsitesoftware.com_news_zero-downtime-deployments-ai-devops": "<div class=\"filter-bar\"><button data-filter=\"all\" class=\"active\" onclick=\"filterDevices('all')\">All</button><button data-filter=\"mobile\" onclick=\"filterDevices('mobile')\">Mobile</button><button data-filter=\"tablet\" onclick=\"filterDevices('tablet')\">Tablet</button><button data-filter=\"desktop\" onclick=\"filterDevices('desktop')\">Desktop</button></div><div style=\"padding: 40px; text-align: center; color: var(--text-secondary);\"><p style=\"font-size: 18px; margin-bottom: 12px;\">\ud83d\udcd0 Structure-Only Mode</p><p>Screenshots not generated. Run without --structure-only to capture device screenshots.</p></div>", "https_redsitesoftware.com_news_kubernetes-scaling-strategies": "<div class=\"filter-bar\"><button data-filter=\"all\" class=\"active\" onclick=\"filterDevices('all')\">All</button><button data-filter=\"mobile\" onclick=\"filterDevices('mobile')\">Mobile</button><button data-filter=\"tablet\" onclick=\"filterDevices('tablet')\">Tablet</button><button data-filter=\"desktop\" onclick=\"filterDevices('desktop')\">Desktop</button></div><div style=\"padding: 40px; text-align: center; color: var(--text-secondary);\"><p style=\"font-size: 18px; margin-bottom: 12px;\">\ud83d\udcd0 Structure-Only Mode</p><p>Screenshots not generated. Run without --structure-only to capture device screenshots.</p></div>", "https_redsitesoftware.com_news_why-scrum-fails-at-scale": "<div class=\"filter-bar\"><button data-filter=\"all\" class=\"active\" onclick=\"filterDevices('all')\">All</button><button data-filter=\"mobile\" onclick=\"filterDevices('mobile')\">Mobile</button><button data-filter=\"tablet\" onclick=\"filterDevices('tablet')\">Tablet</button><button data-filter=\"desktop\" onclick=\"filterDevices('desktop')\">Desktop</button></div><div style=\"padding: 40px; text-align: center; color: var(--text-secondary);\"><p style=\"font-size: 18px; margin-bottom: 12px;\">\ud83d\udcd0 Structure-Only Mode</p><p>Screenshots not generated. Run without --structure-only to capture device screenshots.</p></div>", "https_redsitesoftware.com_news_talent-shortage-ai-solution": "<div class=\"filter-bar\"><button data-filter=\"all\" class=\"active\" onclick=\"filterDevices('all')\">All</button><button data-filter=\"mobile\" onclick=\"filterDevices('mobile')\">Mobile</button><button data-filter=\"tablet\" onclick=\"filterDevices('tablet')\">Tablet</button><button data-filter=\"desktop\" onclick=\"filterDevices('desktop')\">Desktop</button></div><div style=\"padding: 40px; text-align: center; color: var(--text-secondary);\"><p style=\"font-size: 18px; margin-bottom: 12px;\">\ud83d\udcd0 Structure-Only Mode</p><p>Screenshots not generated. Run without --structure-only to capture device screenshots.</p></div>", "https_redsitesoftware.com_news_multi-agent-coordination-patterns": "<div class=\"filter-bar\"><button data-filter=\"all\" class=\"active\" onclick=\"filterDevices('all')\">All</button><button data-filter=\"mobile\" onclick=\"filterDevices('mobile')\">Mobile</button><button data-filter=\"tablet\" onclick=\"filterDevices('tablet')\">Tablet</button><button data-filter=\"desktop\" onclick=\"filterDevices('desktop')\">Desktop</button></div><div style=\"padding: 40px; text-align: center; color: var(--text-secondary);\"><p style=\"font-size: 18px; margin-bottom: 12px;\">\ud83d\udcd0 Structure-Only Mode</p><p>Screenshots not generated. Run without --structure-only to capture device screenshots.</p></div>", "https_redsitesoftware.com_news_microsoft-ai-agents-3-months-late": "<div class=\"filter-bar\"><button data-filter=\"all\" class=\"active\" onclick=\"filterDevices('all')\">All</button><button data-filter=\"mobile\" onclick=\"filterDevices('mobile')\">Mobile</button><button data-filter=\"tablet\" onclick=\"filterDevices('tablet')\">Tablet</button><button data-filter=\"desktop\" onclick=\"filterDevices('desktop')\">Desktop</button></div><div style=\"padding: 40px; text-align: center; color: var(--text-secondary);\"><p style=\"font-size: 18px; margin-bottom: 12px;\">\ud83d\udcd0 Structure-Only Mode</p><p>Screenshots not generated. Run without --structure-only to capture device screenshots.</p></div>", "https_redsitesoftware.com_news_university-ai-research-partnership": "<div class=\"filter-bar\"><button data-filter=\"all\" class=\"active\" onclick=\"filterDevices('all')\">All</button><button data-filter=\"mobile\" onclick=\"filterDevices('mobile')\">Mobile</button><button data-filter=\"tablet\" onclick=\"filterDevices('tablet')\">Tablet</button><button data-filter=\"desktop\" onclick=\"filterDevices('desktop')\">Desktop</button></div><div style=\"padding: 40px; text-align: center; color: var(--text-secondary);\"><p style=\"font-size: 18px; margin-bottom: 12px;\">\ud83d\udcd0 Structure-Only Mode</p><p>Screenshots not generated. Run without --structure-only to capture device screenshots.</p></div>", "https_redsitesoftware.com_news_brisbane-data-center-expansion": "<div class=\"filter-bar\"><button data-filter=\"all\" class=\"active\" onclick=\"filterDevices('all')\">All</button><button data-filter=\"mobile\" onclick=\"filterDevices('mobile')\">Mobile</button><button data-filter=\"tablet\" onclick=\"filterDevices('tablet')\">Tablet</button><button data-filter=\"desktop\" onclick=\"filterDevices('desktop')\">Desktop</button></div><div style=\"padding: 40px; text-align: center; color: var(--text-secondary);\"><p style=\"font-size: 18px; margin-bottom: 12px;\">\ud83d\udcd0 Structure-Only Mode</p><p>Screenshots not generated. Run without --structure-only to capture device screenshots.</p></div>", "https_redsitesoftware.com_news_dod-agile-bs-problem": "<div class=\"filter-bar\"><button data-filter=\"all\" class=\"active\" onclick=\"filterDevices('all')\">All</button><button data-filter=\"mobile\" onclick=\"filterDevices('mobile')\">Mobile</button><button data-filter=\"tablet\" onclick=\"filterDevices('tablet')\">Tablet</button><button data-filter=\"desktop\" onclick=\"filterDevices('desktop')\">Desktop</button></div><div style=\"padding: 40px; text-align: center; color: var(--text-secondary);\"><p style=\"font-size: 18px; margin-bottom: 12px;\">\ud83d\udcd0 Structure-Only Mode</p><p>Screenshots not generated. Run without --structure-only to capture device screenshots.</p></div>", "https_redsitesoftware.com_news_container-orchestration-best-practices": "<div class=\"filter-bar\"><button data-filter=\"all\" class=\"active\" onclick=\"filterDevices('all')\">All</button><button data-filter=\"mobile\" onclick=\"filterDevices('mobile')\">Mobile</button><button data-filter=\"tablet\" onclick=\"filterDevices('tablet')\">Tablet</button><button data-filter=\"desktop\" onclick=\"filterDevices('desktop')\">Desktop</button></div><div style=\"padding: 40px; text-align: center; color: var(--text-secondary);\"><p style=\"font-size: 18px; margin-bottom: 12px;\">\ud83d\udcd0 Structure-Only Mode</p><p>Screenshots not generated. Run without --structure-only to capture device screenshots.</p></div>", "https_redsitesoftware.com_news_cloud-cost-optimization": "<div class=\"filter-bar\"><button data-filter=\"all\" class=\"active\" onclick=\"filterDevices('all')\">All</button><button data-filter=\"mobile\" onclick=\"filterDevices('mobile')\">Mobile</button><button data-filter=\"tablet\" onclick=\"filterDevices('tablet')\">Tablet</button><button data-filter=\"desktop\" onclick=\"filterDevices('desktop')\">Desktop</button></div><div style=\"padding: 40px; text-align: center; color: var(--text-secondary);\"><p style=\"font-size: 18px; margin-bottom: 12px;\">\ud83d\udcd0 Structure-Only Mode</p><p>Screenshots not generated. Run without --structure-only to capture device screenshots.</p></div>", "https_redsitesoftware.com_news_devops-pipeline-security": "<div class=\"filter-bar\"><button data-filter=\"all\" class=\"active\" onclick=\"filterDevices('all')\">All</button><button data-filter=\"mobile\" onclick=\"filterDevices('mobile')\">Mobile</button><button data-filter=\"tablet\" onclick=\"filterDevices('tablet')\">Tablet</button><button data-filter=\"desktop\" onclick=\"filterDevices('desktop')\">Desktop</button></div><div style=\"padding: 40px; text-align: center; color: var(--text-secondary);\"><p style=\"font-size: 18px; margin-bottom: 12px;\">\ud83d\udcd0 Structure-Only Mode</p><p>Screenshots not generated. Run without --structure-only to capture device screenshots.</p></div>", "https_redsitesoftware.com_news_google-cloud-pricing-scam": "<div class=\"filter-bar\"><button data-filter=\"all\" class=\"active\" onclick=\"filterDevices('all')\">All</button><button data-filter=\"mobile\" onclick=\"filterDevices('mobile')\">Mobile</button><button data-filter=\"tablet\" onclick=\"filterDevices('tablet')\">Tablet</button><button data-filter=\"desktop\" onclick=\"filterDevices('desktop')\">Desktop</button></div><div style=\"padding: 40px; text-align: center; color: var(--text-secondary);\"><p style=\"font-size: 18px; margin-bottom: 12px;\">\ud83d\udcd0 Structure-Only Mode</p><p>Screenshots not generated. Run without --structure-only to capture device screenshots.</p></div>", "https_redsitesoftware.com_book-project": "<div class=\"filter-bar\"><button data-filter=\"all\" class=\"active\" onclick=\"filterDevices('all')\">All</button><button data-filter=\"mobile\" onclick=\"filterDevices('mobile')\">Mobile</button><button data-filter=\"tablet\" onclick=\"filterDevices('tablet')\">Tablet</button><button data-filter=\"desktop\" onclick=\"filterDevices('desktop')\">Desktop</button></div><div style=\"padding: 40px; text-align: center; color: var(--text-secondary);\"><p style=\"font-size: 18px; margin-bottom: 12px;\">\ud83d\udcd0 Structure-Only Mode</p><p>Screenshots not generated. Run without --structure-only to capture device screenshots.</p></div>", "https_redsitesoftware.com_dan-woods": "<div class=\"filter-bar\"><button data-filter=\"all\" class=\"active\" onclick=\"filterDevices('all')\">All</button><button data-filter=\"mobile\" onclick=\"filterDevices('mobile')\">Mobile</button><button data-filter=\"tablet\" onclick=\"filterDevices('tablet')\">Tablet</button><button data-filter=\"desktop\" onclick=\"filterDevices('desktop')\">Desktop</button></div><div style=\"padding: 40px; text-align: center; color: var(--text-secondary);\"><p style=\"font-size: 18px; margin-bottom: 12px;\">\ud83d\udcd0 Structure-Only Mode</p><p>Screenshots not generated. Run without --structure-only to capture device screenshots.</p></div>", "https_redsitesoftware.com_book-project-date_service_strategy": "<div class=\"filter-bar\"><button data-filter=\"all\" class=\"active\" onclick=\"filterDevices('all')\">All</button><button data-filter=\"mobile\" onclick=\"filterDevices('mobile')\">Mobile</button><button data-filter=\"tablet\" onclick=\"filterDevices('tablet')\">Tablet</button><button data-filter=\"desktop\" onclick=\"filterDevices('desktop')\">Desktop</button></div><div style=\"padding: 40px; text-align: center; color: var(--text-secondary);\"><p style=\"font-size: 18px; margin-bottom: 12px;\">\ud83d\udcd0 Structure-Only Mode</p><p>Screenshots not generated. Run without --structure-only to capture device screenshots.</p></div>", "https_redsitesoftware.com_book-project-date_service_assessment": "<div class=\"filter-bar\"><button data-filter=\"all\" class=\"active\" onclick=\"filterDevices('all')\">All</button><button data-filter=\"mobile\" onclick=\"filterDevices('mobile')\">Mobile</button><button data-filter=\"tablet\" onclick=\"filterDevices('tablet')\">Tablet</button><button data-filter=\"desktop\" onclick=\"filterDevices('desktop')\">Desktop</button></div><div style=\"padding: 40px; text-align: center; color: var(--text-secondary);\"><p style=\"font-size: 18px; margin-bottom: 12px;\">\ud83d\udcd0 Structure-Only Mode</p><p>Screenshots not generated. Run without --structure-only to capture device screenshots.</p></div>", "https_redsitesoftware.com_book-project-date_service_retainer": "<div class=\"filter-bar\"><button data-filter=\"all\" class=\"active\" onclick=\"filterDevices('all')\">All</button><button data-filter=\"mobile\" onclick=\"filterDevices('mobile')\">Mobile</button><button data-filter=\"tablet\" onclick=\"filterDevices('tablet')\">Tablet</button><button data-filter=\"desktop\" onclick=\"filterDevices('desktop')\">Desktop</button></div><div style=\"padding: 40px; text-align: center; color: var(--text-secondary);\"><p style=\"font-size: 18px; margin-bottom: 12px;\">\ud83d\udcd0 Structure-Only Mode</p><p>Screenshots not generated. Run without --structure-only to capture device screenshots.</p></div>"};
+    
+    let currentFilter = 'all';
+    
+    // Tree expand/collapse function
+    function toggleTreeNode(toggleElement) {
+      toggleElement.classList.toggle('expanded');
+      const treeNodeHeader = toggleElement.parentElement;
+      const treeNode = treeNodeHeader.parentElement;
+      const childList = treeNode.querySelector('.tree-level');
+      if (childList) {
+        childList.classList.toggle('collapsed');
+      }
+    }
+    
+    // Theme toggle function
+    function toggleTheme() {
+      document.body.classList.toggle('dark-mode');
+      localStorage.setItem('theme', document.body.classList.contains('dark-mode') ? 'dark' : 'light');
+    }
+    
+    // Load saved theme
+    if (localStorage.getItem('theme') === 'dark') {
+      document.body.classList.add('dark-mode');
+    }
+    
+    function loadReport(pageId, buttonElement) {
+      const viewer = document.getElementById('report-viewer');
+      const placeholder = document.getElementById('placeholder');
+      
+      if (reports[pageId]) {
+        viewer.innerHTML = reports[pageId];
+        viewer.style.display = 'block';
+        placeholder.style.display = 'none';
+        
+        // Highlight active button
+        document.querySelectorAll('.tree-button').forEach(btn => btn.classList.remove('active'));
+        if (buttonElement) {
+          buttonElement.classList.add('active');
+        }
+        
+        // Apply current filter
+        filterDevices(currentFilter);
+      } else {
+        console.error('Report not found:', pageId);
+        viewer.innerHTML = '<p>Report not found: ' + pageId + '</p>';
+        viewer.style.display = 'block';
+        placeholder.style.display = 'none';
+      }
+    }
+    
+    function filterDevices(group) {
+      currentFilter = group;
+      const frames = document.querySelectorAll('.device-card');
+      frames.forEach(frame => {
+        const frameGroup = frame.getAttribute('data-group');
+        if (group === 'all' || frameGroup === group) {
+          frame.style.display = 'inline-block';
+        } else {
+          frame.style.display = 'none';
+        }
+      });
+      
+      // Update filter button states
+      document.querySelectorAll('.filter-bar button').forEach(btn => {
+        btn.classList.remove('active');
+        if (btn.getAttribute('data-filter') === group) {
+          btn.classList.add('active');
+        }
+      });
+      
+      // Setup scroll for newly visible screens
+      document.querySelectorAll('.device-screen').forEach(setupScroll);
+    }
+    
+    // ── Scroll engine: set up auto-scroll + click-to-control ──
+    function setupScroll(screen) {
+      if (screen._scrollSetup) return;
+      screen._scrollSetup = true;
+      const img = screen.querySelector('img');
+      const hint = screen.querySelector('.scroll-hint');
+      const card = screen.closest('.device-card');
+      const speed = parseFloat(screen.dataset.speed || '0.8');
+      const origH = parseInt(screen.dataset.origH || screen.clientHeight);
+      const toggleBtn = card ? card.querySelector('.full-toggle') : null;
+      let pos = 0, rafId = null, manual = false, pausing = false, fullView = false;
+
+      function maxScroll() { return img.offsetHeight - screen.clientHeight; }
+
+      function easeBack() {
+        pausing = true;
+        img.style.transition = 'transform 0.9s cubic-bezier(0.4,0,0.2,1)';
+        img.style.transform = 'translateY(0)';
+        setTimeout(() => { pos = 0; img.style.transition = 'none'; pausing = false; }, 950);
+      }
+
+      function startAuto() {
+        manual = false; pausing = false; fullView = false;
+        screen.style.height = origH + 'px';
+        screen.style.overflowY = 'hidden'; screen.style.overflowX = 'hidden';
+        screen.style.cursor = 'pointer'; screen.scrollTop = 0; pos = 0;
+        img.style.willChange = 'transform'; img.style.transform = 'translateY(0)'; img.style.transition = 'none';
+        if (hint) hint.style.opacity = '0';
+        if (toggleBtn) { toggleBtn.textContent = '⊕ Show full image'; toggleBtn.classList.remove('active'); }
+        if (!rafId) rafId = requestAnimationFrame(step);
+      }
+
+      function enterManual() {
+        manual = true; pausing = false;
+        img.style.transition = 'transform 0.4s ease'; img.style.transform = 'translateY(0)'; pos = 0;
+        setTimeout(() => {
+          img.style.transition = 'none';
+          screen.style.overflowY = 'auto'; screen.style.cursor = 'grab';
+          img.style.transform = ''; img.style.willChange = 'auto';
+        }, 420);
+        if (hint) hint.style.opacity = '1';
+      }
+
+      function enterFullView() {
+        fullView = true; manual = true; pausing = false;
+        if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
+        img.style.transition = 'none'; img.style.transform = 'translateY(0)';
+        img.style.willChange = 'auto'; pos = 0;
+        if (hint) hint.style.opacity = '0';
+        screen.style.transition = 'height 0.4s cubic-bezier(0.4,0,0.2,1)';
+        screen.style.height = img.offsetHeight + 'px';
+        screen.style.overflowY = 'visible'; screen.style.overflowX = 'visible';
+        screen.style.cursor = 'default';
+        setTimeout(() => { screen.style.transition = ''; }, 420);
+        if (toggleBtn) { toggleBtn.textContent = '✕ Collapse'; toggleBtn.classList.add('active'); }
+      }
+
+      function step() {
+        if (!manual && !pausing) {
+          pos += speed;
+          const max = maxScroll();
+          if (pos >= max) {
+            pos = max; img.style.transform = `translateY(-${pos}px)`;
+            pausing = true; setTimeout(easeBack, 1400);
+          } else { img.style.transform = `translateY(-${pos}px)`; }
+        }
+        rafId = requestAnimationFrame(step);
+      }
+
+      const delay = Math.random() * 1500;
+      setTimeout(() => { rafId = requestAnimationFrame(step); }, delay);
+
+      screen.addEventListener('click', () => { if (fullView) return; if (!manual) enterManual(); else startAuto(); });
+      screen.addEventListener('mousedown', () => { if (manual && !fullView) screen.style.cursor = 'grabbing'; });
+      screen.addEventListener('mouseup',   () => { if (manual && !fullView) screen.style.cursor = 'grab'; });
+
+      if (toggleBtn && !toggleBtn._bound) {
+        toggleBtn._bound = true;
+        toggleBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          screen._toggleFull();
+        });
+      }
+      screen._toggleFull = () => { if (!fullView) enterFullView(); else startAuto(); };
+      screen._startAuto = startAuto;
+    }
+    
+    // Initialize scroll animation when reports are loaded
+    const observer = new MutationObserver(() => {
+      document.querySelectorAll('.device-screen:not([data-scroll-init])').forEach(screen => {
+        screen.setAttribute('data-scroll-init', 'true');
+        setupScroll(screen);
+      });
+    });
+    observer.observe(document.body, { childList: true, subtree: true });
+  </script>
+</body>
+</html>
